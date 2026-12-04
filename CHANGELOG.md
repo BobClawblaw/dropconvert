@@ -4,43 +4,42 @@
 
 ### Fixed
 
-- Tiled iPhone HEIC/HEIF photos (such as 40-stream HEIF grids with Display P3 and HDR gain maps) now convert at full resolution instead of cropping to a single 640x896 tile. Still-image conversions targeting ImageIO-supported formats (JPG, PNG, TIFF, BMP, HEIC, AVIF) use macOS ImageIO directly, and tiled HEIC/HEIF/AVIF inputs targeting ffmpeg-only formats (WebP, QOI, GIF, video) are pre-decoded into a stitched upright PNG first.
-- Pressing `Cmd+V` / `Ctrl+V` or clicking Paste when files are copied from Finder now queues those files directly instead of pasting their filenames into the video link box.
-- `Downloader.links(in:)` now rejects bare media and document filenames (such as `IMG_5930.HEIC` or `clip.mp4`) instead of turning them into `https://` URLs.
-- Added support for promised media drops so dragging photos directly from Apple Photos works cleanly and saves to Downloads (or the chosen output folder) while cleaning up temporary files afterward.
-- Added HEIF, HIF, and common RAW extensions (`dng`, `cr2`, `cr3`, `nef`, `arw`) to supported media files, and expanded regression tests (54 tests total).
+- iPhone HEIC/HEIF photos now convert at full resolution instead of cropping to a single 640x896 corner tile. Still-image conversions to JPG, PNG, TIFF, BMP, HEIC, and AVIF now go directly through macOS ImageIO, and HEIC/HEIF/AVIF images converted to WebP, QOI, GIF, or video are decoded at full resolution first.
+- Copying files in Finder and pressing `Cmd+V` / `Ctrl+V` (or clicking Paste) now queues those files directly instead of pasting their filenames into the video link box.
+- Pasting bare filenames like `IMG_5930.HEIC` or `clip.mp4` into the link box no longer turns them into broken `https://` links.
+- Dragging photos directly out of Apple Photos now works, saving converted files to Downloads (or your chosen output folder) and cleaning up temporary copies automatically.
+- Added support for HEIF, HIF, and common RAW photo extensions (`dng`, `cr2`, `cr3`, `nef`, `arw`).
 
 ## [1.5.0] - 2026-11-27
 
 ### Added
 
-- Configurable concurrent jobs (`1`, `2`, or `4`) in the gear menu.
-- Idle system sleep prevention while jobs are actively downloading or converting.
-- Optional macOS notifications when a conversion batch finishes (`Notify when done` in the gear menu).
-- Drag completed files straight out of the queue into Finder, Mail, Slack, or other apps, plus "Open output" in the job menu.
-- Drag-to-reorder rows in the queue and a **Retry failed** batch action.
-- Before/after file size comparison with percentage savings on completed jobs.
-- Quick-pick recent format chips below the format selector.
-- Live playlist item progress (`Downloading item 2/15`) during multi-item yt-dlp downloads.
-- Automatic software encoder fallback when VideoToolbox fails, and automatic subtitle-free fallback if a subtitle stream can't be muxed.
-- One-click **Copy command** button on the missing-ffmpeg screen.
-- GitHub Pages project site in `docs/` with automatic deployment workflow (`.github/workflows/pages.yml`).
-- 10 new unit tests (53 total), including real ImageIO EXIF orientation & scaling tests.
+- Run 1, 2, or 4 jobs concurrently from the gear menu.
+- Keeps your Mac from sleeping while conversions or downloads are running.
+- Optional macOS notifications when a batch finishes (**Notify when done** in the gear menu).
+- Drag completed files straight out of the queue into Finder, Mail, Slack, or other apps, plus an **Open output** menu item.
+- Drag queue rows to reorder them, and retry all failures at once with **Retry failed**.
+- Before/after file size comparison with percentage savings on finished jobs.
+- Quick-pick chips for your recently used formats right under the format picker.
+- Live playlist item progress (`item 2/15`) during multi-item downloads.
+- Automatic fallbacks: switches to software encoding if VideoToolbox fails, and drops incompatible subtitles rather than failing the video.
+- One-click **Copy command** button on the missing-ffmpeg setup screen.
+- Project site on GitHub Pages (`docs/`).
 
 ### Fixed
 
-- Embedded English subtitles are now actually preserved through ffmpeg (`mov_text` in MP4/MOV/M4V and stream-copied in MKV) instead of being dropped.
-- Quitting the app now saves unfinished jobs as queued before cancelling live processes, and preserves staged playlist files across restarts so jobs genuinely resume.
-- `Cmd+V` / `Ctrl+V` key interception is scoped to DropConvert's primary window and respects selected text, fixing paste inside `NSOpenPanel` ("Go to Folder"), About, and Details sheets.
-- ImageIO HEIC/AVIF conversion now preserves EXIF orientation, camera metadata, and Display P3 color profiles, caches supported destination types, falls back to ffmpeg for exotic images like QOI, and supports cancelling video frame extraction.
-- Orientation-aware short-side scaling (`1080p` keeps 1920×1080 landscape and 1080×1920 portrait instead of shrinking portrait media).
-- Moved `ffprobe` stream checks, recursive folder scanning, and `pkill` child termination off the main thread, and combined `ffprobe` queries into a single call.
-- Drained stderr pipes completely after process exit so trailing error lines aren't truncated.
-- Case-insensitive output path deduplication prevents collisions on macOS APFS (`Clip.mov` + `clip.avi`).
-- Homebrew detection for `yt-dlp` now checks symlink targets for `/Cellar/` instead of assuming all `/usr/local/` binaries are Homebrew-managed.
-- Normalized `music.youtube.com` URLs alongside other YouTube variants.
-- Main window no longer overrides manual user resizing when the queue changes.
-- Custom output folders that become unavailable (e.g., unmounted drives) now show a clear warning instead of silently falling back.
+- Embedded English subtitles are now kept in MP4, MOV, M4V, and MKV outputs instead of being stripped by ffmpeg.
+- Quitting the app now saves unfinished jobs as queued (and keeps downloaded playlist files) so they resume cleanly on the next launch.
+- `Cmd+V` / `Ctrl+V` paste handling now stays inside DropConvert's main window and respects text selection, so pasting works normally in file pickers ("Go to Folder"), About, and Details windows.
+- ImageIO conversion preserves EXIF rotation, camera metadata, and Display P3 color, falls back to ffmpeg for exotic image formats like QOI, and lets you cancel video frame extraction.
+- Sizing now caps the short side (`1080p` keeps 1920x1080 landscape and 1080x1920 portrait) so portrait videos and photos aren't shrunk unexpectedly.
+- Folder scanning, stream checks, and process cleanup now run in the background so the UI stays responsive.
+- Fixed rare truncated ffmpeg/yt-dlp error messages by draining stderr completely after exit.
+- Case-insensitive output naming avoids filename collisions on macOS APFS (for example, `Clip.mov` and `clip.avi`).
+- Homebrew detection for `yt-dlp` checks symlink targets instead of assuming every `/usr/local/` binary came from Homebrew.
+- Normalized `music.youtube.com` links alongside other YouTube URLs.
+- Resizing the main window manually is no longer overridden when jobs are added or removed.
+- Unavailable custom output folders (such as an unmounted external drive) now show a clear warning instead of silently saving elsewhere.
 
 ## [1.4.0] - 2026-11-23
 

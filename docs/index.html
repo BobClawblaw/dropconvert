@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DropConvert - Menu-Bar Media Converter &amp; Downloader for macOS</title>
-  <meta name="description" content="Drop videos, images, audio, or folders on your macOS menu bar, or paste YouTube and yt-dlp links, to convert locally with ffmpeg and ImageIO.">
+  <title>DropConvert - Menu-Bar Media Converter for macOS</title>
+  <meta name="description" content="Drop videos, photos, audio, or folders onto your macOS menu bar, or paste YouTube links, to convert them locally.">
   <meta property="og:title" content="DropConvert for macOS">
-  <meta property="og:description" content="Convert local videos, images, and audio or download and convert links straight from your macOS menu bar.">
+  <meta property="og:description" content="Convert local videos, photos, and audio or download and convert links straight from your macOS menu bar.">
   <meta property="og:image" content="dropconvert-window.png">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="styles.css">
@@ -40,13 +40,13 @@
             <span class="pill">v1.5.1</span>
             <span class="pill">macOS 14+</span>
             <span class="pill">Apple Silicon &amp; Intel</span>
-            <span class="pill">Open Source · MIT</span>
+            <span class="pill">MIT License</span>
           </div>
           <h1>Drop media.<br>Paste links.<br><span class="accent">Convert in one step.</span></h1>
           <p class="lead">
-            A lightweight macOS menu-bar and Dock app powered by <strong>ffmpeg</strong>,
+            A small macOS menu-bar app powered by <strong>ffmpeg</strong>,
             <strong>ImageIO</strong>, and <strong>yt-dlp</strong>. Drop files or folders, or paste
-            YouTube and web video links, and let DropConvert handle codecs, tags, cover art, and subtitles.
+            YouTube links, and let DropConvert handle formats, tags, cover art, and subtitles locally.
           </p>
           <div class="cta-row">
             <a class="btn btn-primary" href="https://github.com/BobClawblaw/dropconvert/releases/latest" target="_blank" rel="noopener">
@@ -62,7 +62,7 @@
 
         <div class="hero-visual">
           <div class="screenshot-frame">
-            <img src="dropconvert-window.png" alt="DropConvert macOS app window showing drop zone, video link box, format options, and queue" width="760" height="1280" loading="eager">
+            <img src="dropconvert-window.png" alt="DropConvert macOS app window showing the drop zone, link box, format options, and queue" width="760" height="1280" loading="eager">
           </div>
         </div>
       </div>
@@ -71,39 +71,39 @@
     <section id="features" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Built for fast, fuss-free media work</h2>
-          <p>Everything lives in a compact menu-bar popover, with a full resizable window whenever you want it.</p>
+          <h2>Drop a file, get the format you want</h2>
+          <p>Everything lives in a compact menu-bar popover, with a resizable window whenever you need more room.</p>
         </div>
 
         <div class="feature-grid">
           <article class="card">
-            <h3>Menu-bar, Dock, Photos &amp; Paste</h3>
-            <p>Drop files, folders, or photos straight out of Apple Photos onto the menu-bar icon or window, or copy files in Finder and press <code>⌘V</code>. Folders scan off the main thread and existing files are never overwritten.</p>
+            <h3>Drop, Paste, or Drag from Photos</h3>
+            <p>Drop files, folders, or photos straight out of Apple Photos onto the menu-bar icon or window. You can also copy files in Finder and press <code>⌘V</code>. Existing files are never overwritten.</p>
           </article>
 
           <article class="card">
-            <h3>YouTube &amp; yt-dlp Links</h3>
-            <p>Paste one or dozens of links (including <code>youtu.be</code>, Shorts, live, and YouTube Music). Supports browser cookies, playlists with live item counts, and one-click yt-dlp updates.</p>
+            <h3>YouTube &amp; Web Video Links</h3>
+            <p>Paste one or many links (including <code>youtu.be</code>, Shorts, live streams, and YouTube Music). Supports browser cookies for sign-in, full playlists with live item counts, and one-click yt-dlp updates.</p>
           </article>
 
           <article class="card">
-            <h3>Apple Music-Ready Audio Tagging</h3>
-            <p>Downloaded audio automatically embeds clean title, artist, release year, and center-cropped square cover art for MP3 (ID3v2.3), M4A, AIFF, and FLAC.</p>
+            <h3>Ready for Apple Music</h3>
+            <p>Downloaded audio automatically gets clean title, artist, and release year tags, plus square cover art from the video thumbnail for MP3, M4A, AIFF, and FLAC.</p>
           </article>
 
           <article class="card">
-            <h3>Smart Automatic Fallbacks</h3>
-            <p>Copy streams fails? Re-encodes automatically. VideoToolbox rejects an unusual stream? Falls back to software. Incompatible subtitles or cover art never ruin a conversion.</p>
+            <h3>Smart Fallbacks</h3>
+            <p>If copying streams doesn't fit the new container, DropConvert re-encodes automatically. If hardware encoding fails, it switches to software. Broken subtitles or cover art are skipped with a note instead of aborting the job.</p>
           </article>
 
           <article class="card">
-            <h3>Full-Res iPhone HEIC &amp; ImageIO</h3>
-            <p>Converts tiled iPhone HEIC/HEIF and RAW photos at full resolution via macOS ImageIO (JPG, PNG, TIFF, BMP, HEIC, AVIF) while preserving EXIF orientation, metadata, and Display P3 color.</p>
+            <h3>Full-Resolution iPhone Photos</h3>
+            <p>Converts iPhone HEIC and RAW photos at full resolution using macOS ImageIO (to JPG, PNG, TIFF, BMP, HEIC, or AVIF), keeping rotation, camera metadata, and Display P3 color intact.</p>
           </article>
 
           <article class="card">
-            <h3>Queue Persistence &amp; Drag-Out</h3>
-            <p>Run 1, 2, or 4 jobs concurrently, drag to reorder, keep your Mac awake during encodes, survive quits or crashes, see file size savings, and drag finished files straight into other apps.</p>
+            <h3>A Queue That Stays Out of Your Way</h3>
+            <p>Run 1, 2, or 4 jobs at once, see file size savings, drag to reorder, and drag finished files straight into Slack, Mail, or Finder. Your Mac stays awake while jobs run, and unfinished jobs resume after a quit.</p>
           </article>
         </div>
       </div>
@@ -112,8 +112,8 @@
     <section id="formats" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <h2>Every format your ffmpeg &amp; Mac can encode</h2>
-          <p>DropConvert inspects your installed ffmpeg and macOS ImageIO at launch and only lists encoders available on your machine.</p>
+          <h2>Every format your Mac and ffmpeg support</h2>
+          <p>DropConvert checks your installed ffmpeg and macOS ImageIO at launch and only shows formats ready to use.</p>
         </div>
 
         <div class="tabs" role="tablist" aria-label="Format categories">
@@ -126,35 +126,35 @@
         <div class="format-panels">
           <div class="format-panel active" data-panel="video">
             <ul class="format-list">
-              <li><strong>MP4</strong><span>H.264, HEVC (H.265), AV1 · VideoToolbox + faststart + subtitles</span></li>
+              <li><strong>MP4</strong><span>H.264, HEVC (H.265), AV1 · hardware acceleration, web playback, and subtitles</span></li>
               <li><strong>MOV</strong><span>H.264, HEVC (H.265), ProRes 422 (Proxy / Standard / HQ)</span></li>
-              <li><strong>MKV</strong><span>H.264, HEVC (H.265) · native subtitle copy</span></li>
-              <li><strong>M4V</strong><span>H.264 · faststart + mov_text subtitles</span></li>
+              <li><strong>MKV</strong><span>H.264, HEVC (H.265) · keeps embedded subtitle tracks</span></li>
+              <li><strong>M4V</strong><span>H.264 · ready for Apple devices with subtitles</span></li>
               <li><strong>WebM</strong><span>VP9 + Opus, AV1 + Opus</span></li>
-              <li><strong>Classic &amp; Broadcast</strong><span>AVI (MPEG-4), MPG (MPEG-2), MPEG-TS, FLV, 3GP, WMV, OGV (Theora)</span></li>
+              <li><strong>Classic &amp; Broadcast</strong><span>AVI, MPG (MPEG-2), MPEG-TS, FLV, 3GP, WMV, OGV</span></li>
             </ul>
           </div>
 
           <div class="format-panel" data-panel="still">
             <ul class="format-list">
-              <li><strong>HEIC &amp; AVIF</strong><span>macOS ImageIO · full-res tiled iPhone HEIC/HEIF &amp; RAW inputs, EXIF &amp; Display P3 preserved</span></li>
-              <li><strong>JPG &amp; WebP</strong><span>ImageIO JPG (full-res HEIC/P3) &amp; ffmpeg WebP (shown when libwebp is available)</span></li>
-              <li><strong>PNG, TIFF, BMP, QOI</strong><span>Lossless stills via ImageIO (PNG/TIFF/BMP) or ffmpeg (QOI) with Lanczos downscaling</span></li>
+              <li><strong>HEIC &amp; AVIF</strong><span>Modern compact photos via macOS ImageIO, keeping metadata and Display P3 color</span></li>
+              <li><strong>JPG &amp; WebP</strong><span>Full-resolution JPG via ImageIO, plus WebP when your ffmpeg build includes it</span></li>
+              <li><strong>PNG, TIFF, BMP, QOI</strong><span>Lossless images that keep exact pixels unless you choose a smaller size</span></li>
             </ul>
           </div>
 
           <div class="format-panel" data-panel="animated">
             <ul class="format-list">
-              <li><strong>GIF</strong><span>Two-pass palettegen + sierra2_4a dithering with orientation-aware scaling</span></li>
+              <li><strong>GIF</strong><span>Custom two-pass color palette for sharp, smooth animations</span></li>
             </ul>
           </div>
 
           <div class="format-panel" data-panel="audio">
             <ul class="format-list">
-              <li><strong>MP3</strong><span>libmp3lame VBR · ID3v2.3 tags + square cover art</span></li>
-              <li><strong>M4A</strong><span>AAC or lossless ALAC · faststart + square cover art</span></li>
-              <li><strong>AIFF &amp; FLAC</strong><span>Lossless studio audio · ID3/Vorbis tags + square cover art</span></li>
-              <li><strong>WAV, CAF, OGG Opus</strong><span>Uncompressed PCM &amp; modern low-bitrate Opus</span></li>
+              <li><strong>MP3</strong><span>High-quality variable bitrate with Apple Music tags and square cover art</span></li>
+              <li><strong>M4A</strong><span>AAC or lossless ALAC with tags and square cover art</span></li>
+              <li><strong>AIFF &amp; FLAC</strong><span>Lossless audio with tags and square cover art</span></li>
+              <li><strong>WAV, CAF, OGG Opus</strong><span>Uncompressed PCM and compact Opus audio</span></li>
             </ul>
           </div>
         </div>
@@ -165,7 +165,7 @@
       <div class="container install-grid">
         <div>
           <h2>Install in under a minute</h2>
-          <p class="muted">Requires macOS 14 Sonoma or later, <code>ffmpeg</code>, and optionally <code>yt-dlp</code> for link downloads.</p>
+          <p class="muted">Requires macOS 14 Sonoma or later, <code>ffmpeg</code>, and optionally <code>yt-dlp</code> for downloading links.</p>
 
           <div class="step">
             <span class="step-num">1</span>
@@ -186,7 +186,7 @@
                 <code>brew trust bobclawblaw/tap &amp;&amp; brew install --cask bobclawblaw/tap/dropconvert</code>
                 <button type="button" class="copy-btn" data-copy="brew trust bobclawblaw/tap && brew install --cask bobclawblaw/tap/dropconvert">Copy</button>
               </div>
-              <p class="small muted">Or grab the universal DMG and <code>.sha256</code> checksum from <a href="https://github.com/BobClawblaw/dropconvert/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
+              <p class="small muted">Or download the universal DMG and <code>.sha256</code> checksum from <a href="https://github.com/BobClawblaw/dropconvert/releases" target="_blank" rel="noopener">GitHub Releases</a>.</p>
             </div>
           </div>
 
@@ -194,7 +194,7 @@
             <span class="step-num">3</span>
             <div>
               <h3>First launch on macOS 15+</h3>
-              <p class="small muted">GitHub builds are ad-hoc signed unless a Developer ID certificate is configured. If Gatekeeper blocks launch, open <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</p>
+              <p class="small muted">GitHub builds aren't notarized yet. If macOS blocks the first launch, open <strong>System Settings → Privacy &amp; Security</strong> and click <strong>Open Anyway</strong>.</p>
             </div>
           </div>
         </div>
