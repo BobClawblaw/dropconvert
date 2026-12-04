@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DropConvert — Menu-Bar Media Converter &amp; Downloader for macOS</title>
-  <meta name="description" content="Drop videos, images, audio, or folders on your macOS menu bar — or paste YouTube and yt-dlp links — to convert locally with ffmpeg and ImageIO.">
+  <title>DropConvert - Menu-Bar Media Converter &amp; Downloader for macOS</title>
+  <meta name="description" content="Drop videos, images, audio, or folders on your macOS menu bar, or paste YouTube and yt-dlp links, to convert locally with ffmpeg and ImageIO.">
   <meta property="og:title" content="DropConvert for macOS">
   <meta property="og:description" content="Convert local videos, images, and audio or download and convert links straight from your macOS menu bar.">
   <meta property="og:image" content="dropconvert-window.png">
@@ -37,6 +37,7 @@
       <div class="container hero-grid">
         <div class="hero-copy">
           <div class="pill-row">
+            <span class="pill">v1.5.1</span>
             <span class="pill">macOS 14+</span>
             <span class="pill">Apple Silicon &amp; Intel</span>
             <span class="pill">Open Source · MIT</span>
@@ -71,13 +72,13 @@
       <div class="container">
         <div class="section-head">
           <h2>Built for fast, fuss-free media work</h2>
-          <p>Everything lives in a compact menu-bar popover — with a full resizable window whenever you want it.</p>
+          <p>Everything lives in a compact menu-bar popover, with a full resizable window whenever you want it.</p>
         </div>
 
         <div class="feature-grid">
           <article class="card">
-            <h3>Menu-bar, Dock &amp; Folder Drops</h3>
-            <p>Drop videos, images, audio, or entire folders onto the menu-bar icon or window. Folders expand recursively off the main thread and existing files are never overwritten.</p>
+            <h3>Menu-bar, Dock, Photos &amp; Paste</h3>
+            <p>Drop files, folders, or photos straight out of Apple Photos onto the menu-bar icon or window, or copy files in Finder and press <code>⌘V</code>. Folders scan off the main thread and existing files are never overwritten.</p>
           </article>
 
           <article class="card">
@@ -96,8 +97,8 @@
           </article>
 
           <article class="card">
-            <h3>Native HEIC &amp; AVIF via ImageIO</h3>
-            <p>Writes HEIC and AVIF with macOS ImageIO while preserving EXIF orientation, camera metadata, and Display P3 color. Orientation-aware sizing keeps portrait media crisp.</p>
+            <h3>Full-Res iPhone HEIC &amp; ImageIO</h3>
+            <p>Converts tiled iPhone HEIC/HEIF and RAW photos at full resolution via macOS ImageIO (JPG, PNG, TIFF, BMP, HEIC, AVIF) while preserving EXIF orientation, metadata, and Display P3 color.</p>
           </article>
 
           <article class="card">
@@ -136,9 +137,9 @@
 
           <div class="format-panel" data-panel="still">
             <ul class="format-list">
-              <li><strong>HEIC &amp; AVIF</strong><span>macOS ImageIO · EXIF orientation, metadata &amp; Display P3 preserved</span></li>
-              <li><strong>JPG &amp; WebP</strong><span>Quality-controlled lossy stills (WebP shown when ffmpeg includes libwebp)</span></li>
-              <li><strong>PNG, TIFF, BMP, QOI</strong><span>Lossless stills with Lanczos downscaling when resized</span></li>
+              <li><strong>HEIC &amp; AVIF</strong><span>macOS ImageIO · full-res tiled iPhone HEIC/HEIF &amp; RAW inputs, EXIF &amp; Display P3 preserved</span></li>
+              <li><strong>JPG &amp; WebP</strong><span>ImageIO JPG (full-res HEIC/P3) &amp; ffmpeg WebP (shown when libwebp is available)</span></li>
+              <li><strong>PNG, TIFF, BMP, QOI</strong><span>Lossless stills via ImageIO (PNG/TIFF/BMP) or ffmpeg (QOI) with Lanczos downscaling</span></li>
             </ul>
           </div>
 
