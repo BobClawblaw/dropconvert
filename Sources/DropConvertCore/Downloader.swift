@@ -105,8 +105,10 @@ public struct Downloader: Sendable {
             token = token.trimmingCharacters(in: punctuation)
             guard !token.isEmpty else { continue }
             if !token.contains("://") {
-                // Only prepend https when it looks like a host/path, not prose.
+                // Only prepend https when it looks like a host/path, not prose
+                // or a bare filename like "IMG_5930.HEIC" or "clip.mp4".
                 guard token.contains(".") else { continue }
+                if !token.contains("/"), Self.looksLikeFilename(token) { continue }
                 token = "https://" + token
             }
             guard var url = URL(string: token),
@@ -117,6 +119,18 @@ public struct Downloader: Sendable {
             if seen.insert(url.absoluteString).inserted { urls.append(url) }
         }
         return urls
+    }
+
+    private static let nonURLFileExtensions: Set<String> = MediaFiles.mediaExtensions.union([
+        "pdf", "txt", "rtf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
+        "csv", "json", "xml", "dmg", "pkg", "zip", "tar", "gz", "rar", "7z",
+        "psd", "raw", "svg", "ico",
+    ])
+
+    private static func looksLikeFilename(_ token: String) -> Bool {
+        let parts = token.split(separator: ".")
+        guard parts.count >= 2, let ext = parts.last?.lowercased() else { return false }
+        return nonURLFileExtensions.contains(ext)
     }
 
     private static func looksLikeHost(_ host: String) -> Bool {

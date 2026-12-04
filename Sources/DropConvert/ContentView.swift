@@ -157,13 +157,16 @@ struct ContentView: View {
                               style: StrokeStyle(lineWidth: 1.5, dash: [6, 4])))
         .contentShape(Rectangle())
         .onTapGesture(perform: chooseFiles)
-        .onDrop(of: [.fileURL, .url], isTargeted: $targeted) { providers in
+        .onDrop(of: [.fileURL, .url, .image, .movie, .audio], isTargeted: $targeted) { providers in
             Task { @MainActor in
                 var files: [URL] = []
                 var links: [URL] = []
                 for provider in providers {
-                    guard let url = try? await provider.loadURL() else { continue }
-                    if url.isFileURL { files.append(url) } else { links.append(url) }
+                    if let url = try? await provider.loadURL() {
+                        if url.isFileURL { files.append(url) } else { links.append(url) }
+                    } else if let promised = await provider.loadPromisedMediaFile() {
+                        files.append(promised)
+                    }
                 }
                 if !files.isEmpty { queue.add(files) }
                 if !links.isEmpty { queue.addLinks(links) }
@@ -351,6 +354,13 @@ struct ContentView: View {
     }
 
     private func pasteLinks() {
+        if let files = NSPasteboard.general.readObjects(
+            forClasses: [NSURL.self],
+            options: [.urlReadingFileURLsOnly: true]
+        ) as? [URL], !files.isEmpty {
+            queue.add(files)
+            return
+        }
         linkDraft.appendClipboard()
         linkFocused = true
     }
@@ -623,6 +633,33 @@ private extension NSItemProvider {
         try await withCheckedThrowingContinuation { cont in
             _ = loadObject(ofClass: URL.self) { url, error in
                 if let error { cont.resume(throwing: error) } else { cont.resume(returning: url) }
+            }
+        }
+    }
+
+    /// Handles dragged media promises (such as photos dragged directly out of Apple Photos)
+    /// that provide an image/movie/audio representation rather than a file URL.
+    @MainActor func loadPromisedMediaFile() async -> URL? {
+        let candidateTypes: [UTType] = [.heic, .image, .movie, .audio]
+        guard let type = candidateTypes.first(where: { hasItemConformingToTypeIdentifier($0.identifier) })
+        else { return nil }
+        return await withCheckedContinuation { cont in
+            _ = loadFileRepresentation(forTypeIdentifier: type.identifier) { url, _ in
+                guard let url else {
+                    cont.resume(returning: nil)
+                    return
+                }
+                let fm = FileManager.default
+                let folder = fm.temporaryDirectory
+                    .appendingPathComponent("DropConvert-Drop-\(UUID().uuidString)", isDirectory: true)
+                do {
+                    try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+                    let destination = folder.appendingPathComponent(url.lastPathComponent)
+                    try fm.copyItem(at: url, to: destination)
+                    cont.resume(returning: destination)
+                } catch {
+                    cont.resume(returning: nil)
+                }
             }
         }
     }

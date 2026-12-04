@@ -135,6 +135,11 @@ final class ConversionQueue: ObservableObject {
                 let job = Job(source: .file(url), title: url.lastPathComponent, output: output,
                               format: format, options: options, phase: .converting)
                 job.inputSizeBytes = sizeBytes
+                let parent = url.deletingLastPathComponent().standardizedFileURL
+                let tmpPath = FileManager.default.temporaryDirectory.standardizedFileURL.path
+                if parent.path.hasPrefix(tmpPath + "/DropConvert-Drop-") {
+                    job.staging = parent
+                }
                 if outputUnavailable, let chosenFolderName {
                     job.appendNote("Output folder “\(chosenFolderName)” is unavailable; saving to \(folder.lastPathComponent).")
                 }
@@ -367,8 +372,11 @@ final class ConversionQueue: ObservableObject {
 
     private func destinationFolder(for input: URL) -> URL {
         if let folder = settings.outputFolder, isWritableDirectory(folder) { return folder }
-        let beside = input.deletingLastPathComponent()
-        if isWritableDirectory(beside) { return beside }
+        let beside = input.deletingLastPathComponent().standardizedFileURL
+        let tmpPath = FileManager.default.temporaryDirectory.standardizedFileURL.path
+        if !beside.path.hasPrefix(tmpPath + "/DropConvert-"), isWritableDirectory(beside) {
+            return beside
+        }
         return downloadsFolder
     }
 
@@ -656,18 +664,43 @@ final class ConversionQueue: ObservableObject {
         let staging = job.staging
         let environment = FFmpeg.environment(adding: [ffmpeg.ffmpeg.deletingLastPathComponent()])
 
-        if format.engine == .imageIO {
+        // Use macOS ImageIO for all ImageIO-native formats AND for still-image-to-still-image
+        // conversions where ImageIO supports the output format (jpg, png, tiff, bmp, heic, avif).
+        // This decodes tiled iPhone HEIC/HEIF grids at full resolution with Display P3 color
+        // and EXIF orientation instead of ffmpeg's `-map 0:v:0` grabbing a single tile.
+        if format.engine == .imageIO
+            || (format.kind == .still && Self.isImage(input) && NativeImage.supports(format.ext)) {
             runImageConversion(job, input: input, output: output, format: format,
                                options: options, staging: staging, ffmpeg: ffmpeg,
                                environment: environment, started: started)
             return
         }
 
+        // For tiled HEIC/HEIF/AVIF inputs targeting ffmpeg-only outputs (webp, qoi, gif, video),
+        // pre-decode via ImageIO to a stitched PNG so ffmpeg sees the full image.
+        let needsTiledDecode = MediaFiles.tiledImageExtensions.contains(input.pathExtension.lowercased())
+        var decodeStaging = staging
+        if needsTiledDecode && decodeStaging == nil {
+            let temp = FileManager.default.temporaryDirectory
+                .appendingPathComponent("DropConvert-\(job.id.uuidString)", isDirectory: true)
+            try? FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+            job.staging = temp
+            decodeStaging = temp
+        }
+        let decodedPNG = decodeStaging?.appendingPathComponent("decoded-\(job.id.uuidString).png")
+
         let cover = format.canEmbedCover ? Self.thumbnail(for: input, staging: staging) : nil
         job.detail = "Inspecting…"
         Task.detached(priority: .userInitiated) { [self] in
+            var effectiveInput = input
+            if needsTiledDecode, let decodedPNG {
+                if (try? NativeImage.renderPNG(input: input, output: decodedPNG)) != nil {
+                    effectiveInput = decodedPNG
+                }
+            }
+
             // Probe duration and stream presence off the main thread in one ffprobe call.
-            let probe = ffmpeg.probe(of: input)
+            let probe = ffmpeg.probe(of: effectiveInput)
             if let probe {
                 if format.kind == .audio, !probe.hasAudio {
                     await MainActor.run {
@@ -696,7 +729,7 @@ final class ConversionQueue: ObservableObject {
             var includeSubtitles = (probe?.hasSubtitles ?? true) && format.subtitleCodec != nil
             var currentCover = cover
 
-            var result = await Self.runFFmpeg(job: job, input: input, output: output,
+            var result = await Self.runFFmpeg(job: job, input: effectiveInput, output: output,
                                               format: format, options: currentOptions,
                                               ffmpeg: ffmpeg, environment: environment,
                                               duration: duration, started: started, queue: self,
@@ -711,7 +744,7 @@ final class ConversionQueue: ObservableObject {
                     job.appendNote("Streams didn't fit the container; re-encoded instead.")
                 }
                 try? FileManager.default.removeItem(at: output)
-                result = await Self.runFFmpeg(job: job, input: input, output: output,
+                result = await Self.runFFmpeg(job: job, input: effectiveInput, output: output,
                                               format: format, options: currentOptions,
                                               ffmpeg: ffmpeg, environment: environment,
                                               duration: duration, started: started, queue: self,
@@ -728,7 +761,7 @@ final class ConversionQueue: ObservableObject {
                format.encoders.allSatisfy(ffmpeg.encoders.contains) {
                 currentOptions.hardware = false
                 try? FileManager.default.removeItem(at: output)
-                result = await Self.runFFmpeg(job: job, input: input, output: output,
+                result = await Self.runFFmpeg(job: job, input: effectiveInput, output: output,
                                               format: format, options: currentOptions,
                                               ffmpeg: ffmpeg, environment: environment,
                                               duration: duration, started: started, queue: self,
@@ -746,7 +779,7 @@ final class ConversionQueue: ObservableObject {
                includeSubtitles {
                 includeSubtitles = false
                 try? FileManager.default.removeItem(at: output)
-                result = await Self.runFFmpeg(job: job, input: input, output: output,
+                result = await Self.runFFmpeg(job: job, input: effectiveInput, output: output,
                                               format: format, options: currentOptions,
                                               ffmpeg: ffmpeg, environment: environment,
                                               duration: duration, started: started, queue: self,
@@ -764,7 +797,7 @@ final class ConversionQueue: ObservableObject {
                currentCover != nil {
                 currentCover = nil
                 try? FileManager.default.removeItem(at: output)
-                result = await Self.runFFmpeg(job: job, input: input, output: output,
+                result = await Self.runFFmpeg(job: job, input: effectiveInput, output: output,
                                               format: format, options: currentOptions,
                                               ffmpeg: ffmpeg, environment: environment,
                                               duration: duration, started: started, queue: self,

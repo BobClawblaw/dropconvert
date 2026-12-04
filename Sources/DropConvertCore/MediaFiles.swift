@@ -6,8 +6,15 @@ public enum MediaFiles {
     public static let mediaExtensions: Set<String> = [
         "mp4", "mov", "m4v", "mkv", "webm", "avi", "mpg", "mpeg", "ts", "flv",
         "3gp", "wmv", "ogv", "jpg", "jpeg", "png", "webp", "tiff", "tif", "bmp",
-        "qoi", "gif", "heic", "avif", "mp3", "m4a", "wav", "aiff", "aif", "flac",
-        "ogg", "opus", "caf", "alac",
+        "qoi", "gif", "heic", "heif", "hif", "avif", "dng", "cr2", "cr3", "nef",
+        "arw", "mp3", "m4a", "wav", "aiff", "aif", "flac", "ogg", "opus", "caf",
+        "alac",
+    ]
+
+    /// Extensions that commonly hold tiled HEIF/AVIF grids where ffmpeg's `-map 0:v:0`
+    /// only grabs a single tile instead of the full stitched image.
+    public static let tiledImageExtensions: Set<String> = [
+        "heic", "heif", "hif", "avif",
     ]
 
     public static func isMedia(_ url: URL) -> Bool {

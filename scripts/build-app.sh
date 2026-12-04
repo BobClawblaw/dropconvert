@@ -52,6 +52,10 @@ echo "Built $APP"
 
 if [ "${1:-}" = "--install" ]; then
     osascript -e 'quit app "DropConvert"' 2>/dev/null || true
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        pgrep -x DropConvert >/dev/null 2>&1 || break
+        sleep 0.2
+    done
     rm -rf /Applications/DropConvert.app
     cp -R "$APP" /Applications/
     open /Applications/DropConvert.app

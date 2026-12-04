@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.5.1] - 2026-12-04
+
+### Fixed
+
+- Tiled iPhone HEIC/HEIF photos (such as 40-stream HEIF grids with Display P3 and HDR gain maps) now convert at full resolution instead of cropping to a single 640x896 tile. Still-image conversions targeting ImageIO-supported formats (JPG, PNG, TIFF, BMP, HEIC, AVIF) use macOS ImageIO directly, and tiled HEIC/HEIF/AVIF inputs targeting ffmpeg-only formats (WebP, QOI, GIF, video) are pre-decoded into a stitched upright PNG first.
+- Pressing `Cmd+V` / `Ctrl+V` or clicking Paste when files are copied from Finder now queues those files directly instead of pasting their filenames into the video link box.
+- `Downloader.links(in:)` now rejects bare media and document filenames (such as `IMG_5930.HEIC` or `clip.mp4`) instead of turning them into `https://` URLs.
+- Added support for promised media drops so dragging photos directly from Apple Photos works cleanly and saves to Downloads (or the chosen output folder) while cleaning up temporary files afterward.
+- Added HEIF, HIF, and common RAW extensions (`dng`, `cr2`, `cr3`, `nef`, `arw`) to supported media files, and expanded regression tests (54 tests total).
+
 ## [1.5.0] - 2026-11-27
 
 ### Added

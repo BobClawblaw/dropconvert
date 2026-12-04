@@ -48,7 +48,7 @@ prompt, but if macOS still blocks one, use the same Open Anyway flow.
 Verify a download with:
 
 ```sh
-shasum -a 256 -c DropConvert-1.5.0.dmg.sha256
+shasum -a 256 -c DropConvert-1.5.1.dmg.sha256
 ```
 
 The `.sha256` asset on the release page uses the DMG's file name, so `-c` works after downloading both files into the same folder.
@@ -64,8 +64,10 @@ The `.sha256` asset on the release page uses the DMG's file name, so `-c` works 
   MP4/MOV/M4V as `mov_text` or stream-copied into MKV), and update yt-dlp from the gear menu.
 - Downloaded audio is tagged for Apple Music and other players: title, artist, release year when YouTube gives one,
   and the video thumbnail as square cover art (MP3, M4A, AIFF, FLAC).
-- Native macOS ImageIO conversion for HEIC and AVIF preserves EXIF orientation, camera metadata, and Display P3 color,
-  with automatic ffmpeg decoding fallback for exotic image formats.
+- Native macOS ImageIO conversion for still images (JPG, PNG, TIFF, BMP, HEIC, AVIF) handles tiled iPhone HEIC/HEIF
+  photos at full resolution while preserving EXIF orientation, camera metadata, and Display P3 color, with automatic
+  ffmpeg decoding fallback for exotic image formats.
+- Paste files copied from Finder with `Cmd+V`, or drag photos straight out of Apple Photos.
 - Pause the queue, run 1, 2, or 4 concurrent jobs, change a job's format before it runs, drag-to-reorder or remove jobs,
   retry individual or all failed jobs, and switch quickly using recent format chips.
 - Completed jobs show before/after file size savings and can be dragged straight out of the queue into Finder, Mail,

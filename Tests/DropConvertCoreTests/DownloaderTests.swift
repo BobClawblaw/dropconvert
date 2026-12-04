@@ -28,6 +28,8 @@ final class DownloaderTests: XCTestCase {
         XCTAssertTrue(Downloader.links(in: "e.g. this is prose").isEmpty)
         XCTAssertTrue(Downloader.links(in: "ftp://example.com/file.mp4").isEmpty)
         XCTAssertTrue(Downloader.links(in: "not-a-link").isEmpty)
+        XCTAssertTrue(Downloader.links(in: "IMG_5930.HEIC").isEmpty)
+        XCTAssertTrue(Downloader.links(in: "clip.mp4 photo.jpg song.wav").isEmpty)
     }
 
     func testBareHostGetsHTTPS() {

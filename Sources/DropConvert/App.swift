@@ -42,6 +42,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSDr
                   window.attachedSheet == nil else { return event }
             switch event.charactersIgnoringModifiers?.lowercased() {
             case "v":
+                // If the clipboard holds copied files (e.g. Cmd+C in Finder),
+                // queue them directly instead of pasting their filename into the link box.
+                if let files = NSPasteboard.general.readObjects(
+                    forClasses: [NSURL.self],
+                    options: [.urlReadingFileURLsOnly: true]
+                ) as? [URL], !files.isEmpty {
+                    self.queue.add(files)
+                    return nil
+                }
                 // Let normal paste replace selected text in the link field.
                 if flags == .command,
                    let textView = window.firstResponder as? NSTextView,

@@ -77,4 +77,38 @@ final class NativeImageTests: XCTestCase {
         let orientation = props[kCGImagePropertyOrientation] as? Int ?? 1
         XCTAssertEqual(orientation, 1)
     }
+
+    func testHEICConvertsToJPGPNGAndRenderPNGAtFullResolution() throws {
+        let heicFormat = try XCTUnwrap(OutputFormat.all.first { $0.id == "heic" })
+        let jpgFormat = try XCTUnwrap(OutputFormat.all.first { $0.id == "jpg" })
+        let pngFormat = try XCTUnwrap(OutputFormat.all.first { $0.id == "png" })
+        guard NativeImage.supports("heic") else { throw XCTSkip("HEIC unsupported on this Mac") }
+
+        let jpegInput = try makeJPEG(width: 1200, height: 900, orientation: 6, make: "DropConvertCam")
+        let heicFile = folder.appendingPathComponent("photo.heic")
+        try NativeImage.convert(input: jpegInput, output: heicFile, format: heicFormat,
+                                resolution: .original, quality: .high)
+
+        let jpgOut = folder.appendingPathComponent("photo.jpg")
+        try NativeImage.convert(input: heicFile, output: jpgOut, format: jpgFormat,
+                                resolution: .original, quality: .high)
+        let jpgSource = try XCTUnwrap(CGImageSourceCreateWithURL(jpgOut as CFURL, nil))
+        let jpgProps = try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(jpgSource, 0, nil) as? [CFString: Any])
+        XCTAssertEqual(jpgProps[kCGImagePropertyPixelWidth] as? Int, 1200)
+        XCTAssertEqual(jpgProps[kCGImagePropertyPixelHeight] as? Int, 900)
+        XCTAssertEqual(jpgProps[kCGImagePropertyOrientation] as? Int, 6)
+
+        let pngOut = folder.appendingPathComponent("photo.png")
+        try NativeImage.convert(input: heicFile, output: pngOut, format: pngFormat,
+                                resolution: .original, quality: .high)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: pngOut.path))
+
+        // renderPNG bakes orientation 6 (1200x900 stored -> 900x1200 upright) for ffmpeg.
+        let flatPNG = folder.appendingPathComponent("flat.png")
+        try NativeImage.renderPNG(input: heicFile, output: flatPNG)
+        let flatSource = try XCTUnwrap(CGImageSourceCreateWithURL(flatPNG as CFURL, nil))
+        let flatProps = try XCTUnwrap(CGImageSourceCopyPropertiesAtIndex(flatSource, 0, nil) as? [CFString: Any])
+        XCTAssertEqual(flatProps[kCGImagePropertyPixelWidth] as? Int, 900)
+        XCTAssertEqual(flatProps[kCGImagePropertyPixelHeight] as? Int, 1200)
+    }
 }

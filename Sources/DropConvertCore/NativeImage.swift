@@ -31,6 +31,37 @@ public enum NativeImage {
         return supportedIdentifiers.contains(type.identifier)
     }
 
+    /// Decodes any ImageIO-readable image (including tiled iPhone HEIC/HEIF photos
+    /// with EXIF orientation and Display P3 color) to a flat PNG for ffmpeg.
+    public static func renderPNG(input: URL, output: URL) throws {
+        guard let source = CGImageSourceCreateWithURL(input as CFURL, nil) else {
+            throw NativeImageError.unreadable(input.lastPathComponent)
+        }
+        let props = (CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any]) ?? [:]
+        let orientation = (props[kCGImagePropertyOrientation] as? Int) ?? 1
+        let image: CGImage?
+        if orientation != 1 {
+            let maxSide = max(
+                (props[kCGImagePropertyPixelWidth] as? Int) ?? 0,
+                (props[kCGImagePropertyPixelHeight] as? Int) ?? 0
+            )
+            var thumbOptions: [CFString: Any] = [
+                kCGImageSourceCreateThumbnailFromImageAlways: true,
+                kCGImageSourceCreateThumbnailWithTransform: true,
+                kCGImageSourceShouldCacheImmediately: true,
+            ]
+            if maxSide > 0 { thumbOptions[kCGImageSourceThumbnailMaxPixelSize] = maxSide }
+            image = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbOptions as CFDictionary)
+                ?? CGImageSourceCreateImageAtIndex(source, 0, nil)
+        } else {
+            image = CGImageSourceCreateImageAtIndex(source, 0, nil)
+        }
+        guard let image else {
+            throw NativeImageError.unreadable(input.lastPathComponent)
+        }
+        try write(image: image, output: output, type: .png, properties: [:])
+    }
+
     public static func convert(input: URL, output: URL, format: OutputFormat,
                                resolution: Resolution, quality: Quality) throws {
         guard let type = UTType(filenameExtension: format.ext),
