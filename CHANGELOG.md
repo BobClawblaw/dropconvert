@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.5.2] - 2026-12-05
+
+### Changed
+
+- Most recent jobs now appear at the top of the queue instead of the bottom, including newly dropped files, pasted links, expanded playlist items, retried failures, and re-queued format changes.
+
 ## [1.5.1] - 2026-12-04
 
 ### Fixed

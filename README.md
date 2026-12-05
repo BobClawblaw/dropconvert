@@ -48,7 +48,7 @@ prompt, but if macOS still blocks launch, use the same Open Anyway flow.
 Verify a download with:
 
 ```sh
-shasum -a 256 -c DropConvert-1.5.1.dmg.sha256
+shasum -a 256 -c DropConvert-1.5.2.dmg.sha256
 ```
 
 The `.sha256` file matches the DMG filename, so `-c` works directly when both files are in the same folder.
