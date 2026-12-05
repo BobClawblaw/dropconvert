@@ -127,6 +127,7 @@ final class ConversionQueue: ObservableObject {
             }.value
             guard !sized.isEmpty else { return }
             var claimed = self.claimedOutputs()
+            var added: [Job] = []
             for (url, sizeBytes) in sized {
                 let folder = self.destinationFolder(for: url)
                 let output = OutputNamer.uniqueOutput(input: url, ext: format.ext, folder: folder,
@@ -143,9 +144,10 @@ final class ConversionQueue: ObservableObject {
                 if outputUnavailable, let chosenFolderName {
                     job.appendNote("Output folder “\(chosenFolderName)” is unavailable; saving to \(folder.lastPathComponent).")
                 }
-                self.jobs.append(job)
+                added.append(job)
                 self.observe(job)
             }
+            self.jobs.insert(contentsOf: added, at: 0)
             self.save()
             self.startNext()
         }
@@ -160,6 +162,7 @@ final class ConversionQueue: ObservableObject {
         settings.recordFormatUse(format.id)
         let outputUnavailable = settings.outputFolderIsUnavailable
         let chosenFolderName = settings.outputFolder?.lastPathComponent
+        var added: [Job] = []
         for url in urls {
             let source = MediaSource.link(url)
             let job = Job(source: source, title: source.displayName, output: nil,
@@ -167,9 +170,10 @@ final class ConversionQueue: ObservableObject {
             if outputUnavailable, let chosenFolderName {
                 job.appendNote("Output folder “\(chosenFolderName)” is unavailable; saving to \(linkFolder.lastPathComponent).")
             }
-            jobs.append(job)
+            added.append(job)
             observe(job)
         }
+        jobs.insert(contentsOf: added, at: 0)
         save()
         startNext()
     }
@@ -223,7 +227,8 @@ final class ConversionQueue: ObservableObject {
         again.inputSizeBytes = job.inputSizeBytes
         again.staging = job.staging
         unobserve(job)
-        jobs[index] = again
+        jobs.remove(at: index)
+        jobs.insert(again, at: 0)
         observe(again)
         save()
         startNext()
@@ -234,7 +239,7 @@ final class ConversionQueue: ObservableObject {
             if case .failed = $0.state { return true }
             return false
         }
-        for job in failed { retry(job) }
+        for job in failed.reversed() { retry(job) }
     }
 
     func remove(_ job: Job) {
@@ -290,6 +295,10 @@ final class ConversionQueue: ObservableObject {
             job.errorDetails = nil
             job.note = nil
             job.outputSizeBytes = nil
+            if let index = jobs.firstIndex(where: { $0 === job }), index != 0 {
+                jobs.remove(at: index)
+                jobs.insert(job, at: 0)
+            }
         }
         save()
         startNext()
@@ -580,6 +589,7 @@ final class ConversionQueue: ObservableObject {
         job.appendNote("Queued \(paths.count) conversions")
         job.state = .done
         var claimed = claimedOutputs()
+        var children: [Job] = []
         for path in paths {
             let title = path.deletingPathExtension().lastPathComponent
             let output = OutputNamer.uniqueOutput(base: title, folder: linkFolder,
@@ -589,9 +599,10 @@ final class ConversionQueue: ObservableObject {
                             format: job.format, options: job.options, phase: .converting)
             child.inputSizeBytes = Self.fileSize(path)
             child.staging = staging
-            jobs.append(child)
+            children.append(child)
             observe(child)
         }
+        jobs.insert(contentsOf: children, at: 0)
         job.staging = staging
         save()
         finished(job)
